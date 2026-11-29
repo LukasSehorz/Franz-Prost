@@ -1,7 +1,7 @@
 /* Messung (seit 29.11.2026): Woher kommen die Besucher, und was tun sie?
    Werkzeug: Plausible (EU, ohne Cookies, ohne Speichern im Browser, kein Cookie-Banner nötig).
-   EINSCHALTEN: Konto bei plausible.io anlegen, Seite „akademie-besseres-leben.eu“ hinzufügen,
-   dann unten AN = true setzen. Solange AN = false, wird nichts geladen und nichts gesendet.
+   Eingeschaltet am 29.11.2026. Ausschalten: unten AN = false setzen, dann wird nichts geladen und nichts gesendet.
+   Auswertung: plausible.io → Seite akademie-besseres-leben.eu (Konto Lukas Sehorz, Team „SvH Consulting“).
 
    Woran wir die Plattform erkennen: an den Kurzlinks mit Kennung (netlify.toml), z. B.
    akademie-besseres-leben.eu/ig → Infoabend-Seite mit ?utm_source=instagram.
@@ -15,19 +15,20 @@
    3. Sie zählt Klicks: Ticket, Kalender, Zoom, WhatsApp, Telefon und die Anmeldung zum Infoabend. */
 (function () {
   'use strict';
-  var AN = false;
-  var DOMAIN = 'akademie-besseres-leben.eu';
-  var SKRIPT = 'https://plausible.io/js/script.outbound-links.tagged-events.js';
+  var AN = true; // seit 29.11.2026 an (Plausible-Konto „SvH Consulting“, Seite akademie-besseres-leben.eu)
+  var SKRIPT = 'https://plausible.io/js/pa-Hs9_0PosmgIGv_uGxWs_-.js'; // Seiten-Skript aus dem Plausible-Konto
 
-  // Warteschlange: Ereignisse vor dem Laden gehen nicht verloren
+  // Warteschlange wie im offiziellen Plausible-Snippet: Ereignisse vor dem Laden gehen nicht verloren
   window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };
+  window.plausible.init = window.plausible.init || function (i) { window.plausible.o = i || {}; };
   window.akMessen = function (name, props) {
     if (!AN) return;
     try { window.plausible(name, props ? { props: props } : undefined); } catch (e) {}
   };
   if (AN && !/^(localhost|127\.)/.test(location.hostname)) {
+    window.plausible.init();
     var s = document.createElement('script');
-    s.defer = true; s.src = SKRIPT; s.setAttribute('data-domain', DOMAIN);
+    s.async = true; s.src = SKRIPT;
     document.head.appendChild(s);
   }
 
