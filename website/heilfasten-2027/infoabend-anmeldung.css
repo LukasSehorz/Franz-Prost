@@ -58,3 +58,29 @@
   .ia-anm__lead { font-size: 16px; line-height: 25px; }
   .ia-anm__karte { padding: 24px 18px 20px; border-radius: 12px; }
 }
+
+/* Erster Blick (Lukas, 29.11.2026): Termin, Countdown und Anmeldeknopf ohne Scrollen sichtbar.
+   Bild so hoch, dass der grüne Streifen darunter noch ganz ins Fenster passt (Kopfzeile ~112 px, Streifen ~150 px). */
+@media (min-width: 769px) {
+  .hf27-hero.ia-hero { min-height: clamp(380px, calc(100svh - 112px - 176px), 700px); }
+  .ia-hero__wrap { padding-top: 28px; padding-bottom: 28px; }
+  .ia-band:not(.ia-band--schluss) { padding: 20px 0 22px; }
+  .ia-band:not(.ia-band--schluss) .ia-band__day { font-size: 72px; line-height: 68px; }
+}
+/* Niedrige Bildschirme (z. B. 1366 × 768): Kasten im Bild etwas kompakter */
+@media (min-width: 769px) and (max-height: 820px) {
+  .ia-hero__box { padding: 26px 34px 28px; }
+  .ia-hero h1 { font-size: 42px; line-height: 48px; margin-bottom: 10px !important; }
+  .ia-hero h1 span { font-size: 23px; line-height: 30px; }
+  .ia-hero__sub { font-size: 16px; line-height: 25px; }
+  .ia-hero .ia-kicker { margin-bottom: 8px; }
+}
+/* Handy: Termin und Knopf direkt im Kasten auf dem Bild, damit beides ohne Scrollen sichtbar ist */
+.ia-hero__schnell { display: none; }
+@media (max-width: 768px) {
+  .ia-hero__img { height: 220px; }
+  .ia-hero__schnell { display: block; margin: 4px 0 18px; padding-bottom: 18px; border-bottom: 1px solid rgba(173, 143, 58, .45); }
+  .ia-hero__termin { margin: 0 0 12px !important; color: var(--ia-ink); font-size: 15px; line-height: 22px; }
+  .ia-hero__termin b { display: block; color: var(--ia-green); font-size: 18px; line-height: 24px; }
+  .hf27 .ia-hero__schnell a.ia-btn { display: flex; width: 100%; justify-content: center; box-sizing: border-box; white-space: nowrap; }
+}

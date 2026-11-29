@@ -25,3 +25,21 @@
 .mobile-menu-module #menu-item-2027 > .sub-menu { width: auto !important; }
 #tbp_header #menu-item-2027 > .sub-menu > li { float: none !important; display: block !important; width: auto !important; }
 #tbp_header #menu-item-2027 > .sub-menu > li > a { width: auto !important; max-width: 100%; box-sizing: border-box; }
+
+/* Kleiner Pfeil nach unten an „Heilfasten 2027“ (Lukas, 29.11.2026): zeigt, dass ein Untermenü da ist.
+   Nur im Desktop-Menü; das Handymenü hat seinen eigenen Aufklapp-Pfeil. Dreht sich beim Darüberfahren. */
+@media (min-width: 681px) {
+  /* absolut im Rand des Menüpunkts, damit das Menü nicht breiter wird und nicht umbricht */
+  #tbp_header .nav > #menu-item-2027 > a { position: relative; }
+  #tbp_header .nav > #menu-item-2027 > a::after {
+    content: ""; position: absolute; right: 0; top: 50%; margin-top: -4px; width: 5px; height: 5px;
+    border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+    transform: translateY(-3px) rotate(45deg); transition: transform .2s ease; opacity: .75;
+  }
+  #tbp_header .nav > #menu-item-2027:hover > a::after,
+  #tbp_header .nav > #menu-item-2027:focus-within > a::after { transform: translateY(1px) rotate(225deg); }
+}
+/* schmalere Fenster: Menüpunkte haben nur 6 px Rand; Platz für den Pfeil links abziehen, rechts dazugeben (Gesamtbreite gleich) */
+@media (min-width: 681px) and (max-width: 1199px) {
+  #tbp_header .tb_qhbc11 .nav > #menu-item-2027 > a { padding-left: 1px !important; padding-right: 11px !important; }
+}
