@@ -27,6 +27,90 @@
   to = "/heilfasten-2027/infoabend/"
   status = 302
 
+# Kurzlinks je Plattform (seit 29.11.2026): führen auf die Infoabend-Seite und hängen eine Kennung an.
+# So zeigt die Messung (Plausible), wie viele Besucher von welcher Plattform kommen und sich anmelden.
+# Beispiel: akademie-besseres-leben.eu/ig  →  /heilfasten-2027/infoabend/?utm_source=instagram&utm_medium=social&utm_campaign=infoabend-2027
+[[redirects]]
+  from = "/ig"
+  to = "/heilfasten-2027/infoabend/?utm_source=instagram&utm_medium=social&utm_campaign=infoabend-2027"
+  status = 302
+  force = true
+[[redirects]]
+  from = "/ig/"
+  to = "/heilfasten-2027/infoabend/?utm_source=instagram&utm_medium=social&utm_campaign=infoabend-2027"
+  status = 302
+  force = true
+[[redirects]]
+  from = "/tt"
+  to = "/heilfasten-2027/infoabend/?utm_source=tiktok&utm_medium=social&utm_campaign=infoabend-2027"
+  status = 302
+  force = true
+[[redirects]]
+  from = "/tt/"
+  to = "/heilfasten-2027/infoabend/?utm_source=tiktok&utm_medium=social&utm_campaign=infoabend-2027"
+  status = 302
+  force = true
+[[redirects]]
+  from = "/fb"
+  to = "/heilfasten-2027/infoabend/?utm_source=facebook&utm_medium=social&utm_campaign=infoabend-2027"
+  status = 302
+  force = true
+[[redirects]]
+  from = "/fb/"
+  to = "/heilfasten-2027/infoabend/?utm_source=facebook&utm_medium=social&utm_campaign=infoabend-2027"
+  status = 302
+  force = true
+[[redirects]]
+  from = "/yt"
+  to = "/heilfasten-2027/infoabend/?utm_source=youtube&utm_medium=video&utm_campaign=infoabend-2027"
+  status = 302
+  force = true
+[[redirects]]
+  from = "/yt/"
+  to = "/heilfasten-2027/infoabend/?utm_source=youtube&utm_medium=video&utm_campaign=infoabend-2027"
+  status = 302
+  force = true
+[[redirects]]
+  from = "/wa"
+  to = "/heilfasten-2027/infoabend/?utm_source=whatsapp&utm_medium=messenger&utm_campaign=infoabend-2027"
+  status = 302
+  force = true
+[[redirects]]
+  from = "/wa/"
+  to = "/heilfasten-2027/infoabend/?utm_source=whatsapp&utm_medium=messenger&utm_campaign=infoabend-2027"
+  status = 302
+  force = true
+[[redirects]]
+  from = "/flyer"
+  to = "/heilfasten-2027/infoabend/?utm_source=flyer&utm_medium=print&utm_campaign=infoabend-2027"
+  status = 302
+  force = true
+[[redirects]]
+  from = "/flyer/"
+  to = "/heilfasten-2027/infoabend/?utm_source=flyer&utm_medium=print&utm_campaign=infoabend-2027"
+  status = 302
+  force = true
+[[redirects]]
+  from = "/verein"
+  to = "/heilfasten-2027/infoabend/?utm_source=verein&utm_medium=email&utm_campaign=infoabend-2027"
+  status = 302
+  force = true
+[[redirects]]
+  from = "/verein/"
+  to = "/heilfasten-2027/infoabend/?utm_source=verein&utm_medium=email&utm_campaign=infoabend-2027"
+  status = 302
+  force = true
+[[redirects]]
+  from = "/hk"
+  to = "/heilfasten-2027/infoabend/?utm_source=hellekoepfe&utm_medium=community&utm_campaign=infoabend-2027"
+  status = 302
+  force = true
+[[redirects]]
+  from = "/hk/"
+  to = "/heilfasten-2027/infoabend/?utm_source=hellekoepfe&utm_medium=community&utm_campaign=infoabend-2027"
+  status = 302
+  force = true
+
 # SEO beim Umzug von WordPress: alte Adressen, die es auf der neuen Seite nicht mehr gibt,
 # dauerhaft (301) auf die passende Seite umleiten, damit Google nichts verliert.
 [[redirects]]
