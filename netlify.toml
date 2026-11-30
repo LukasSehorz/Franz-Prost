@@ -90,6 +90,17 @@
   to = "/heilfasten-2027/infoabend/?utm_source=flyer&utm_medium=print&utm_campaign=infoabend-2027"
   status = 302
   force = true
+# Flyer-QR zur Heilfasten-Seite (seit 30.11.2026); /flyer führt zum Infoabend
+[[redirects]]
+  from = "/flyer-hf"
+  to = "/heilfasten-2027/?utm_source=flyer&utm_medium=print&utm_campaign=heilfasten-2027"
+  status = 302
+  force = true
+[[redirects]]
+  from = "/flyer-hf/"
+  to = "/heilfasten-2027/?utm_source=flyer&utm_medium=print&utm_campaign=heilfasten-2027"
+  status = 302
+  force = true
 [[redirects]]
   from = "/verein"
   to = "/heilfasten-2027/infoabend/?utm_source=verein&utm_medium=email&utm_campaign=infoabend-2027"
