@@ -1649,3 +1649,13 @@
 
 /* Hero ohne Video (vorübergehend, 01.12.2026): Text über die volle Breite, mittig begrenzt */
 .hf27-hero__grid--ohne-video { grid-template-columns: 1fr; max-width: 820px; margin: 0 auto; }
+/* Hero ohne Video: alles mittig. Die Häkchen-Liste bleibt als Block mittig, die Zeilen linksbündig. */
+.hf27-hero__grid--ohne-video .hf27-hero__text { text-align: center; }
+.hf27-hero__grid--ohne-video .hf27-hero__text .hf27-sub,
+.hf27-hero__grid--ohne-video .hf27-hero__text .hf27-lead { text-align: center; margin-left: auto !important; margin-right: auto !important; }
+.hf27-hero__grid--ohne-video .hf27-hero__info,
+.hf27-hero__grid--ohne-video .hf27-hero__text .hf27-earlybird { margin-left: auto !important; margin-right: auto !important; justify-content: center; }
+.hf27-hero__grid--ohne-video .hf27-hero__infotext { text-align: left; }
+.hf27-hero__grid--ohne-video .hf27-hero__text .hf27-earlybird { text-align: left; }
+.hf27-hero__grid--ohne-video .hf27-hero__list { width: fit-content; max-width: 100%; margin-left: auto !important; margin-right: auto !important; text-align: left; }
+.hf27-hero__grid--ohne-video .hf27-hero__trust { justify-content: center; }
