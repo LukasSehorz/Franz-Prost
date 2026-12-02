@@ -87,8 +87,8 @@
         var out = !en[en.length - 1].isIntersecting;
         box.classList.toggle('is-mini', out && !dismissed && !v.paused);
       }, { threshold: 0.25 }).observe(dock);
-      // Mini-Player ausblenden, solange der Referenzen-Slider im Bild ist (er würde sonst den Pfeil verdecken)
-      var refs = root.querySelector('.hf27-refs__slider');
+      // Mini-Player ausblenden, solange die Referenzen im Bild sind (dort laufen eigene Videos)
+      var refs = root.querySelector('.hf27-refs__list');
       if (refs) new IntersectionObserver(function (en) {
         box.classList.toggle('is-tucked', en[en.length - 1].isIntersecting);
       }).observe(refs);
@@ -269,6 +269,7 @@
       card.classList.toggle('is-open', open);
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
       btn.firstChild.nodeValue = open ? 'Weniger anzeigen' : 'Mehr erfahren';
+      if (!open) card.querySelectorAll('video').forEach(function (v) { v.pause(); });
     });
   });
   // Kopfbereich (Bild, Name, Fachgebiete) je Reihe gleich hoch, damit „Mehr erfahren“ auf einer Linie steht
@@ -297,60 +298,23 @@
     alignHeads();
   }
 
-  /* ---------- Referenzen-Slider ---------- */
-  Array.prototype.forEach.call(root.querySelectorAll('[data-hf27-slider]'), function (slider) {
-    var track = slider.querySelector('.hf27-refs__track');
-    var viewport = slider.querySelector('.hf27-refs__viewport');
-    var next = slider.querySelector('.hf27-refs__next');
-    var slides = Array.prototype.slice.call(track.children);
-    var dots = Array.prototype.slice.call(slider.querySelectorAll('.hf27-refs__dot'));
-    var index = 0;
-    var go = function (i) {
-      index = (i + slides.length) % slides.length;
-      var gap = parseFloat(getComputedStyle(track).columnGap) || 0;
-      track.style.transform = 'translateX(calc(' + (-index * 100) + '% - ' + (index * gap) + 'px))';
-      slides.forEach(function (s, k) {
-        var on = k === index;
-        s.setAttribute('aria-hidden', on ? 'false' : 'true');
-        if (on) s.removeAttribute('inert'); else s.setAttribute('inert', '');
-        var v = s.querySelector('video');
-        if (!on && v && !v.paused) v.pause();
-      });
-      dots.forEach(function (d, k) { if (k === index) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
-    };
-    if (slides.length < 2) { if (next) next.style.display = 'none'; dots.forEach(function (d) { d.style.display = 'none'; }); }
-    if (next) next.addEventListener('click', function () { go(index + 1); });
-    dots.forEach(function (d, k) { d.addEventListener('click', function () { go(k); }); });
-    slider.addEventListener('keydown', function (e) {
-      if (e.target.tagName === 'VIDEO') return;
-      if (e.key === 'ArrowRight') go(index + 1);
-      else if (e.key === 'ArrowLeft') go(index - 1);
+  /* ---------- Interview-Videos (Referenzen und Gastreferenten) ----------
+     Klick auf den Play-Knopf startet das Video mit Steuerleiste (inkl. Vollbild).
+     Es läuft immer nur ein Video gleichzeitig, auch das Video im Hero wird angehalten. */
+  var alleVideos = Array.prototype.slice.call(root.querySelectorAll('video'));
+  alleVideos.forEach(function (v) {
+    v.addEventListener('play', function () { alleVideos.forEach(function (o) { if (o !== v && !o.paused) o.pause(); }); });
+  });
+  root.querySelectorAll('.hf27-ref__media').forEach(function (m) {
+    var btn = m.querySelector('.hf27-ref__play'), v = m.querySelector('video');
+    if (!btn || !v) return;
+    btn.disabled = false;
+    btn.addEventListener('click', function () {
+      v.controls = true;
+      m.classList.add('is-playing');
+      var art = m.closest('.hf27-ref'); if (art) art.classList.add('is-playing');
+      var p = v.play(); if (p && p.catch) p.catch(function () {});
     });
-    // Wischen auf dem Handy
-    var x0 = null, y0 = 0;
-    viewport.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
-    viewport.addEventListener('touchend', function (e) {
-      if (x0 === null) return;
-      var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
-      x0 = null;
-      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) go(index + (dx < 0 ? 1 : -1));
-    }, { passive: true });
-    window.addEventListener('resize', function () { go(index); });
-    // Interview-Videos: sobald ein <video> im Platzhalter steckt, startet der Play-Button es
-    slides.forEach(function (s) {
-      var btn = s.querySelector('.hf27-ref__play'), v = s.querySelector('.hf27-ref__media video');
-      if (!btn || !v) return;
-      btn.disabled = false;
-      btn.addEventListener('click', function () {
-        var hero = root.querySelector('[data-hf27-vsl] video');
-        if (hero && !hero.paused) hero.pause();
-        v.controls = true;
-        s.classList.add('is-playing');
-        var p = v.play();
-        if (p && p.catch) p.catch(function () {});
-      });
-    });
-    go(0);
   });
 
   /* ---------- Sanftes Einblenden ---------- */

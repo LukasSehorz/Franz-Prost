@@ -1659,3 +1659,30 @@
 .hf27-hero__grid--ohne-video .hf27-hero__text .hf27-earlybird { text-align: left; }
 .hf27-hero__grid--ohne-video .hf27-hero__list { width: fit-content; max-width: 100%; margin-left: auto !important; margin-right: auto !important; text-align: left; }
 .hf27-hero__grid--ohne-video .hf27-hero__trust { justify-content: center; }
+
+/* =====================================================================
+   REFERENZEN UNTEREINANDER (abwechselnd Video links und rechts) und
+   INTERVIEWS IN DEN REFERENTENKARTEN
+   ===================================================================== */
+.hf27-refs__list { display: flex; flex-direction: column; }
+.hf27-refs__list .hf27-ref { flex: none; align-items: center; padding: 60px 0; border-top: 1px solid rgba(255, 255, 255, .14); }
+.hf27-refs__list .hf27-ref:first-child { padding-top: 0; border-top: 0; }
+.hf27-refs__list .hf27-ref:last-child { padding-bottom: 10px; }
+.hf27-ref--rev { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); }
+.hf27-ref--rev .hf27-ref__media { order: 2; }
+.hf27-ref__media.is-playing .hf27-ref__play, .hf27-ref__media.is-playing .hf27-ref__dur { display: none; }
+.hf27-svideo { margin: 4px 0 16px; border-radius: 10px; flex: none; }
+.hf27-svideo + .hf27-svideo { margin-top: 0; }
+.hf27-svideo .hf27-ref__play { width: 58px; height: 58px; background: rgba(1, 103, 107, .75); }
+.hf27-svideo .hf27-ref__play svg { width: 24px; height: 24px; margin-left: 3px; }
+.hf27-svideo .hf27-ref__dur { left: 10px; top: 10px; padding: 3px 9px; font-size: 12px; line-height: 16px; }
+.hf27-speaker__hasvideo { color: var(--lime-text); font-weight: 600; }
+.hf27-speaker.is-open .hf27-speaker__hasvideo { display: none; }
+@media (max-width: 1024px) {
+  .hf27-ref--rev { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+@media (max-width: 768px) {
+  .hf27-refs__list .hf27-ref { padding: 42px 0; }
+  .hf27-ref--rev { grid-template-columns: 1fr; }
+  .hf27-ref--rev .hf27-ref__media { order: 0; }
+}
