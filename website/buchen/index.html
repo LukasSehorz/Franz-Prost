@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heilfasten 2027 buchen · Akademie für ein besseres Leben</title>
+<meta name="robots" content="noindex">
+<!-- Seit 07.12.2026: der eine Link für den Zoom-Chat am Infoabend.
+     Die E-Mail geht per POST an /api/buchen, dort wird in HubSpot der Partner
+     der Anmeldung gesucht, dann sofort Weiterleitung zur Digistore-Kasse. -->
+<style>
+  :root { --teal:#01676b; --teal-dark:#014f52; --lime:#afca0b; --soft:#f1f7f7; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px;
+    background: var(--soft); color: #222; font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Open Sans", Arial, sans-serif; }
+  .karte { width: 100%; max-width: 460px; background: #fff; border-radius: 18px; padding: 34px 28px 28px;
+    box-shadow: 0 10px 40px rgba(1,79,82,.10); text-align: center; }
+  .marke { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--teal); font-weight: 700; margin: 0 0 10px; }
+  h1 { font-family: Georgia, serif; font-weight: 400; font-size: 30px; line-height: 1.2; margin: 0 0 8px; color: #111; }
+  .preis { margin: 0 0 22px; color: #555; }
+  .preis s { color: #999; } .preis b { color: var(--teal); }
+  label { display: block; text-align: left; font-weight: 600; font-size: 15px; margin: 0 0 6px; }
+  input[type=email] { width: 100%; font-size: 18px; padding: 15px 14px; border: 2px solid #cfdede; border-radius: 12px; outline: none; }
+  input[type=email]:focus { border-color: var(--teal); }
+  .hinweis { text-align: left; font-size: 13.5px; color: #666; margin: 6px 0 18px; }
+  button { width: 100%; font-size: 18px; font-weight: 700; color: #fff; background: var(--teal); border: 0; border-radius: 12px;
+    padding: 16px; cursor: pointer; }
+  button:hover { background: var(--teal-dark); }
+  button[disabled] { opacity: .75; cursor: wait; }
+  .klein { font-size: 13.5px; color: #777; margin: 18px 0 0; }
+  .klein a { color: var(--teal); }
+</style>
+</head>
+<body>
+<main class="karte">
+  <p class="marke">Heilfasten 2027 mit Franz Prost</p>
+  <h1>Sichere dir jetzt deinen Platz</h1>
+  <p class="preis" id="preis">Frühbucherpreis <s>299 €</s> <b>199 €</b> bis 8. Januar</p>
+
+  <form id="f" method="post" action="/api/buchen">
+    <label for="email">Deine E-Mail</label>
+    <input id="email" name="email" type="email" inputmode="email" autocomplete="email" required autofocus placeholder="name@beispiel.de">
+    <p class="hinweis">Bitte die E-Mail, mit der du dich zum Infoabend angemeldet hast.</p>
+    <input type="hidden" name="aff" id="aff" value="">
+    <button id="knopf" type="submit">Weiter zur Buchung</button>
+  </form>
+
+  <p class="klein">Nicht zum Infoabend angemeldet? <a id="direkt" href="https://www.checkout-ds24.com/product/763425/256631?voucher=FRUEHBUCHER2027">Direkt zur Buchung</a></p>
+  <p class="klein"><a href="/datenschutzerklaerung/">Datenschutz</a> · <a href="/impressum/">Impressum</a></p>
+</main>
+<script>
+(function () {
+  var EARLY_END = new Date('2027-01-09T00:00:00+01:00').getTime();
+  var q = new URLSearchParams(location.search);
+  var aff = q.get('aff');
+  var ok = aff && /^[A-Za-z0-9_-]{1,64}$/.test(aff);
+  if (ok) document.getElementById('aff').value = aff;
+  var direkt = new URL(Date.now() < EARLY_END
+    ? 'https://www.checkout-ds24.com/product/763425/256631?voucher=FRUEHBUCHER2027'
+    : 'https://www.checkout-ds24.com/product/763425');
+  if (ok) direkt.searchParams.set('aff', aff);
+  document.getElementById('direkt').href = direkt.toString();
+  if (Date.now() >= EARLY_END) document.getElementById('preis').textContent = 'Heilfasten 2027 · 7 oder 21 Tage';
+  document.getElementById('f').addEventListener('submit', function () {
+    var k = document.getElementById('knopf'); k.disabled = true; k.textContent = 'Einen Moment …';
+  });
+  // Zurück-Taste aus der Kasse: Knopf wieder freigeben
+  window.addEventListener('pageshow', function () {
+    var k = document.getElementById('knopf'); k.disabled = false; k.textContent = 'Weiter zur Buchung';
+  });
+})();
+</script>
+</body>
+</html>
