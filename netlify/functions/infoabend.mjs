@@ -94,12 +94,16 @@ function ics() {
 }
 
 /* ---------- Einladung ---------- */
+// Microsoft-Privatpostfächer (Hotmail, Outlook.com, Live, MSN) sortieren Mails von neuen Absendern
+// mit Kalenderanhang oft in „Junk“. Dort ohne Anhang senden, die .ics-Datei steht als Link in der Mail.
+const ICS_URL = 'https://akademie-besseres-leben.eu/heilfasten-2027/infoabend/infoabend-heilfasten-2027.ics';
+const istMicrosoftPrivat = (email) => /@(hotmail|outlook|live|msn|windowslive|passport)\.[a-z.]+$/i.test(String(email));
 const GRUEN = '#003130', GOLD = '#ad8f3a', TINTE = '#293e3e', GRAU = '#5b6962';
 function knopf(href, text, hell) {
   return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto;"><tr><td style="border-radius:40px;background:${hell ? '#ffffff' : GOLD};${hell ? 'border:2px solid ' + GOLD + ';' : ''}">
   <a href="${h(href)}" target="_blank" style="display:inline-block;padding:15px 34px;font:700 17px/22px Arial,sans-serif;color:${hell ? GOLD : '#ffffff'};text-decoration:none;border-radius:40px;">${text}</a></td></tr></table>`;
 }
-function einladungHtml(w) {
+function einladungHtml(w, mitAnhang = true) {
   const p = (t) => `<p style="margin:0 0 16px;font:400 16px/26px Arial,sans-serif;color:${TINTE};">${t}</p>`;
   const punkt = (zeit, text) => `<tr><td style="padding:6px 14px 6px 0;font:700 14px/22px Arial,sans-serif;color:${GOLD};white-space:nowrap;vertical-align:top;">${zeit}</td><td style="padding:6px 0;font:400 15px/22px Arial,sans-serif;color:${TINTE};">${text}</td></tr>`;
   return `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ihre Einladung zum Infoabend</title></head>
@@ -126,7 +130,7 @@ function einladungHtml(w) {
   <p style="margin:0 0 24px;font:400 15px/24px Arial,sans-serif;color:${TINTE};">
     <a href="${h(googleLink())}" target="_blank" style="color:${GOLD};font-weight:700;">Google Kalender</a> &nbsp;·&nbsp;
     <a href="${h(outlookLink())}" target="_blank" style="color:${GOLD};font-weight:700;">Outlook</a> &nbsp;·&nbsp;
-    iPhone und Mac: Datei „Infoabend-Heilfasten-2027.ics“ im Anhang antippen</p>
+    ${mitAnhang ? 'iPhone und Mac: Datei „Infoabend-Heilfasten-2027.ics“ im Anhang antippen' : `<a href="${h(ICS_URL)}" target="_blank" style="color:${GOLD};font-weight:700;">Apple Kalender (iPhone und Mac)</a>`}</p>
   <div style="font:700 15px/22px Arial,sans-serif;color:${GRUEN};margin:0 0 6px;">Das erwartet Sie</div>
   <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 24px;">
     ${punkt('19:00', 'Begrüßung durch Franz Prost')}
@@ -150,7 +154,7 @@ function einladungHtml(w) {
   Sie möchten keine Erinnerung? Antworten Sie kurz mit „Abmelden“.
 </td></tr></table></td></tr></table></body></html>`;
 }
-function einladungText(w) {
+function einladungText(w, mitAnhang = true) {
   return `Hallo ${w.vorname},
 
 schön, dass Sie dabei sind. Sie sind für den kostenlosen Infoabend Heilfasten 2027 angemeldet.
@@ -162,7 +166,7 @@ Meeting-ID: ${ZOOM_ID}
 In den Kalender:
 Google: ${googleLink()}
 Outlook: ${outlookLink()}
-iPhone und Mac: Datei im Anhang öffnen.
+${mitAnhang ? 'iPhone und Mac: Datei im Anhang öffnen.' : 'iPhone und Mac: ' + ICS_URL}
 
 Zoom vorher testen: https://zoom.us/test
 Fragen? Einfach auf diese E-Mail antworten oder anrufen: +49 1522 1936474.
@@ -248,12 +252,13 @@ export default async (req) => {
   const hs = await anHubspot(w, quelle);
   if (!hs.ok) console.error('Infoabend: ' + hs.grund);
 
-  // 2. Einladung an die angemeldete Person
+  // 2. Einladung an die angemeldete Person (bei Microsoft-Privatpostfächern ohne Anhang)
+  const mitAnhang = !istMicrosoftPrivat(w.email);
   const eingeladen = await resend(key, {
     from: ABSENDER, to: [w.email], reply_to: ANTWORT_AN,
     subject: 'Ihre Einladung: Infoabend Heilfasten 2027 am 8. Januar um 19 Uhr',
-    html: einladungHtml(w), text: einladungText(w),
-    attachments: [{ filename: 'Infoabend-Heilfasten-2027.ics', content: Buffer.from(ics()).toString('base64'), content_type: 'text/calendar; charset=utf-8' }],
+    html: einladungHtml(w, mitAnhang), text: einladungText(w, mitAnhang),
+    ...(mitAnhang ? { attachments: [{ filename: 'Infoabend-Heilfasten-2027.ics', content: Buffer.from(ics()).toString('base64'), content_type: 'text/calendar; charset=utf-8' }] } : {}),
   });
 
   // 3. Ersatz-Meldung an info@, wenn HubSpot fehlt oder hakt (oder wenn jede Anmeldung gemeldet werden soll)
