@@ -1,7 +1,9 @@
 /* Infoabend: Anmeldeformular (seit 29.11.2026)
    Schickt Vorname, E-Mail, freiwillig Telefon und das Häkchen „weitere Infos“ an /api/infoabend.
    Die Funktion legt den Kontakt in HubSpot an und schickt sofort die Einladung mit Zoom-Link.
-   Quelle (utm_…) und Partner (aff) kommen nur aus der Adresse, im Browser wird nichts gespeichert. */
+   Quelle (utm_…) und Partner (aff) kommen nur aus der Adresse.
+   Seit 07.12.2026: Nach erfolgreicher Anmeldung merkt sich der Browser NUR die E-Mail
+   (localStorage „ak-infoabend“, bis 31.01.2027), damit /buchen sie im Infoabend vorschlägt. */
 (function () {
   'use strict';
   var karte = document.querySelector('[data-ia-anm]');
@@ -64,6 +66,7 @@
       .then(function (x) {
         if (x.r.status === 404) { zeige('info', 'Vorschau: Die Anmeldung läuft nur auf der echten Seite. Es wurden keine Daten gesendet.'); throw 'vorschau'; }
         if (!x.r.ok || !x.d.ok) throw new Error(x.d.fehler || 'Fehler ' + x.r.status);
+        try { localStorage.setItem('ak-infoabend', JSON.stringify({ email: daten.email, bis: Date.parse('2027-02-01T00:00:00+01:00') })); } catch (e) {}
         danke.querySelector('[data-ia-vorname]').textContent = ', ' + daten.vorname;
         danke.querySelector('[data-ia-email]').textContent = daten.email;
         form.hidden = true; danke.hidden = false;

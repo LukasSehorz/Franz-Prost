@@ -39,9 +39,9 @@
   <p class="preis" id="preis">Frühbucherpreis <s>299 €</s> <b>199 €</b> bis 8. Januar</p>
 
   <form id="f" method="post" action="/api/buchen">
-    <label for="email">Deine E-Mail</label>
+    <label for="email" id="email-titel">Deine E-Mail</label>
     <input id="email" name="email" type="email" inputmode="email" autocomplete="email" required autofocus placeholder="name@beispiel.de">
-    <p class="hinweis">Bitte die E-Mail, mit der du dich zum Infoabend angemeldet hast.</p>
+    <p class="hinweis" id="hinweis">Bitte die E-Mail, mit der du dich zum Infoabend angemeldet hast.</p>
     <input type="hidden" name="aff" id="aff" value="">
     <button id="knopf" type="submit">Weiter zur Buchung</button>
   </form>
@@ -62,12 +62,32 @@
   if (ok) direkt.searchParams.set('aff', aff);
   document.getElementById('direkt').href = direkt.toString();
   if (Date.now() >= EARLY_END) document.getElementById('preis').textContent = 'Heilfasten 2027 · 7 oder 21 Tage';
+  // Seit 07.12.2026: E-Mail aus der Infoabend-Anmeldung auf diesem Gerät vorschlagen (nur bis 31.01.2027)
+  var feld = document.getElementById('email'), knopf = document.getElementById('knopf');
+  var SPEICHER = 'ak-infoabend', BIS = Date.parse('2027-02-01T00:00:00+01:00');
+  try {
+    var m = JSON.parse(localStorage.getItem(SPEICHER) || 'null');
+    if (m && m.email && m.bis > Date.now()) {
+      feld.value = m.email;
+      feld.removeAttribute('autofocus'); feld.blur();
+      document.getElementById('email-titel').textContent = 'Deine E-Mail ist schon eingetragen';
+      document.getElementById('hinweis').innerHTML = 'Nicht deine? <a href="#" id="andere">Andere E-Mail eingeben</a>';
+      knopf.textContent = 'Jetzt buchen';
+      knopf.focus();
+      document.getElementById('andere').addEventListener('click', function (e) {
+        e.preventDefault(); feld.value = ''; feld.focus();
+        try { localStorage.removeItem(SPEICHER); } catch (x) {}
+      });
+    } else if (m) { localStorage.removeItem(SPEICHER); }
+  } catch (e) {}
+  var knopfText = knopf.textContent;
   document.getElementById('f').addEventListener('submit', function () {
-    var k = document.getElementById('knopf'); k.disabled = true; k.textContent = 'Einen Moment …';
+    try { localStorage.setItem(SPEICHER, JSON.stringify({ email: feld.value.trim(), bis: BIS })); } catch (e) {}
+    knopf.disabled = true; knopf.textContent = 'Einen Moment …';
   });
   // Zurück-Taste aus der Kasse: Knopf wieder freigeben
   window.addEventListener('pageshow', function () {
-    var k = document.getElementById('knopf'); k.disabled = false; k.textContent = 'Weiter zur Buchung';
+    knopf.disabled = false; knopf.textContent = knopfText;
   });
 })();
 </script>
