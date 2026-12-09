@@ -1686,3 +1686,8 @@
   .hf27-ref--rev { grid-template-columns: 1fr; }
   .hf27-ref--rev .hf27-ref__media { order: 0; }
 }
+/* Zusatzangaben unter dem Namen (z. B. Klinik von Dr. Rau) */
+.hf27-speaker__org { margin: 10px 0 0 !important; font-size: 13px; line-height: 19px; color: var(--text); text-align: center; }
+.hf27-speaker__org b { color: var(--ink); font-weight: 700; }
+.hf27-speaker__org a { color: var(--teal) !important; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.hf27-speaker__org a { white-space: nowrap; }
