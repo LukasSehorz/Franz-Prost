@@ -9,8 +9,10 @@
      danach automatisch zum normalen Preis.
      ------------------------------------------------------------------ */
   var BUY_URL = 'https://www.checkout-ds24.com/product/763425';
-  // Early Bird: eigenes Digistore-Bestellformular 256631 (Early-Bird-Kasten, Gäste, Termine), danach wieder das Standardformular
+  // Early Bird: eigenes Digistore-Bestellformular 256631 (Early-Bird-Kasten, Gäste, Termine), danach Formular 258077
   var BUY_URL_EARLY = BUY_URL + '/256631?voucher=FRUEHBUCHER2027';
+  // Ab 09.01.2027: eigenes Bestellformular 258077 (Kopie von 256631 ohne Early-Bird-Bild, mit Hinweis „So geht es nach dem Kauf weiter“)
+  var BUY_URL_NORMAL = BUY_URL + '/258077';
   var EARLY_END = new Date('2027-01-09T00:00:00+01:00'); // Early-Bird gilt bis 08.01.2027, 23:59 Uhr
   var FORM_ENDPOINT = ''; // nur für ein optionales Formular (#hf27-form), derzeit nicht auf der Seite
 
@@ -107,7 +109,7 @@
 
   /* ---------- Kauf-Knöpfe (Digistore24) und Preisanzeige ---------- */
   var early = now < EARLY_END.getTime();
-  root.querySelectorAll('[data-hf27-buy]').forEach(function (a) { a.href = early ? BUY_URL_EARLY : BUY_URL; });
+  root.querySelectorAll('[data-hf27-buy]').forEach(function (a) { a.href = early ? BUY_URL_EARLY : BUY_URL_NORMAL; });
   root.querySelectorAll('[data-hf27-early]').forEach(function (el) { el.hidden = !early; });
   root.querySelectorAll('[data-hf27-regular]').forEach(function (el) { el.hidden = early; });
 

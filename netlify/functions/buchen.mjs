@@ -25,12 +25,13 @@ export const config = { path: '/api/buchen' };
 
 const KASSE = 'https://www.checkout-ds24.com/product/763425';
 const KASSE_EARLY = KASSE + '/256631?voucher=FRUEHBUCHER2027';
+const KASSE_NORMAL = KASSE + '/258077'; // ab 09.01.2027: Formular mit Hinweis zu den zwei Mails
 const EARLY_END = new Date('2027-01-09T00:00:00+01:00').getTime(); // wie auf der Heilfasten-Seite
 const ID_MUSTER = /^[A-Za-z0-9_-]{1,64}$/;
 const MAIL_MUSTER = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
 
 function kassenLink(partner, jetzt) {
-  const u = new URL(jetzt < EARLY_END ? KASSE_EARLY : KASSE);
+  const u = new URL(jetzt < EARLY_END ? KASSE_EARLY : KASSE_NORMAL);
   if (partner && ID_MUSTER.test(partner)) u.searchParams.set('aff', partner);
   return u.toString();
 }

@@ -58,7 +58,7 @@
   if (ok) document.getElementById('aff').value = aff;
   var direkt = new URL(Date.now() < EARLY_END
     ? 'https://www.checkout-ds24.com/product/763425/256631?voucher=FRUEHBUCHER2027'
-    : 'https://www.checkout-ds24.com/product/763425');
+    : 'https://www.checkout-ds24.com/product/763425/258077');
   if (ok) direkt.searchParams.set('aff', aff);
   document.getElementById('direkt').href = direkt.toString();
   if (Date.now() >= EARLY_END) document.getElementById('preis').textContent = 'Heilfasten 2027 · 7 oder 21 Tage';
