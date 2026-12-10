@@ -1710,3 +1710,32 @@
   .hf27-earlybird--hero .hf27-earlybird__old { font-size: 15px; line-height: 18px; }
   .hf27-earlybird--hero .hf27-earlybird__price { font-size: 34px; line-height: 36px; }
 }
+
+/* =====================================================================
+   HERO KOMPAKTER AM LAPTOP (10.12.2026, Wunsch Lukas): Der Anmelde-Knopf
+   soll ohne Scrollen ganz zu sehen sein. Infoabend-Kasten kleiner, Liste
+   breiter (keine Umbrüche), Abstände enger. Nur ab 1025 px, Handy/Tablet
+   bleiben wie sie sind.
+   ===================================================================== */
+@media (min-width: 1025px) {
+  .hf27-hero { padding-top: 32px; }
+  .hf27-hero .hf27-eyebrow { margin-bottom: 10px !important; }
+  .hf27-hero h1 { margin-bottom: 8px !important; }
+  .hf27-hero__grid--ohne-video { max-width: 960px; }
+  .hf27-hero__grid--ohne-video .hf27-hero__text .hf27-sub { margin-bottom: 14px !important; }
+  .hf27-hero__grid--ohne-video .hf27-hero__text .hf27-lead { max-width: 820px; }
+  .hf27-hero__grid--ohne-video .hf27-hero__list { margin-top: 14px !important; margin-bottom: 12px !important; }
+  .hf27-hero__list li:last-child { margin-bottom: 0; }
+  .hf27-hero__text .hf27-earlybird--hero { margin-bottom: 10px !important; }
+  .hf27-hero__list li { margin-bottom: 9px; }
+  .hf27-hero__info { gap: 10px 16px; margin-bottom: 12px; padding: 8px 12px 8px 14px; border-radius: 14px; }
+  .hf27-hero__infotext { gap: 10px; }
+  .hf27-hero__infotext > .hf27-ico { width: 28px; height: 28px; }
+  .hf27-hero__infotext b { font-size: 15px; line-height: 20px; }
+  .hf27-hero__infotext span { font-size: 13px; line-height: 18px; }
+  .hf27-hero__infotext a { margin-top: 1px; font-size: 12px; line-height: 16px; }
+  .hf27-hero__info .hf27-countdown--light { gap: 6px; }
+  .hf27-hero__info .hf27-countdown--light .hf27-countdown__box { min-width: 52px; padding: 5px 4px 4px; border-radius: 8px; }
+  .hf27-hero__info .hf27-countdown--light .hf27-countdown__box b { font-size: 21px; line-height: 24px; }
+  .hf27-hero__info .hf27-countdown--light .hf27-countdown__box span { font-size: 9px; line-height: 12px; }
+}
