@@ -1739,3 +1739,29 @@
   .hf27-hero__info .hf27-countdown--light .hf27-countdown__box b { font-size: 21px; line-height: 24px; }
   .hf27-hero__info .hf27-countdown--light .hf27-countdown__box span { font-size: 9px; line-height: 12px; }
 }
+
+/* =====================================================================
+   HERO MIT NEUEM VIDEO (23.12.2026, Wunsch Lukas): Video wieder rechts.
+   Am Laptop bekommt der Text mehr Breite, damit der Anmelde-Knopf ohne
+   Scrollen ganz zu sehen bleibt. Am Handy ist das Video etwas höher
+   (3:4), damit „Ton einschalten“ die Untertitel nicht verdeckt.
+   ===================================================================== */
+@media (min-width: 1025px) {
+  .hf27-hero { padding-top: 24px; }
+  .hf27-hero__grid:not(.hf27-hero__grid--ohne-video) { grid-template-columns: minmax(0, 1fr) auto; gap: 44px; }
+  .hf27-hero__grid:not(.hf27-hero__grid--ohne-video) .hf27-vsl-dock { height: min(600px, 70vh); }
+  .hf27-hero__grid:not(.hf27-hero__grid--ohne-video) .hf27-hero__text .hf27-sub { margin-bottom: 10px !important; }
+  .hf27-hero__grid:not(.hf27-hero__grid--ohne-video) .hf27-hero__list { margin: 12px 0 !important; }
+  .hf27-hero__grid:not(.hf27-hero__grid--ohne-video) .hf27-hero__list li { text-wrap: pretty; margin-bottom: 7px; padding-left: 34px; font-size: 16px; line-height: 24px; }
+  .hf27-hero__grid:not(.hf27-hero__grid--ohne-video) .hf27-hero__list li:last-child { margin-bottom: 0; }
+}
+@media (min-width: 1025px) and (max-height: 860px) {
+  .hf27-hero { padding-top: 16px; }
+  .hf27-hero__grid:not(.hf27-hero__grid--ohne-video) h1 { font-size: 44px; line-height: 50px; margin-bottom: 4px !important; }
+  .hf27-hero__grid:not(.hf27-hero__grid--ohne-video) .hf27-hero__text .hf27-lead { font-size: 17px; line-height: 25px; }
+  .hf27-hero__grid:not(.hf27-hero__grid--ohne-video) .hf27-hero__list li { margin-bottom: 5px; font-size: 15px; line-height: 24px; }
+}
+@media (max-width: 768px) {
+  .hf27-vsl-dock .hf27-vsl:not(.is-mini) { aspect-ratio: 3 / 4; }
+  .hf27-vsl-dock .hf27-vsl:not(.is-mini) .hf27-vsl__unmute { bottom: 9px; padding: 7px 16px; font-size: 14px; }
+}
