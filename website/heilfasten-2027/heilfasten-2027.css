@@ -115,21 +115,23 @@
 .hf27-vsl { position: relative; width: 100%; height: 100%; overflow: hidden; background: #0d3d3f; border-radius: 18px; box-shadow: 0 24px 60px rgba(1, 103, 107, .28); isolation: isolate; }
 .hf27-vsl video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
 .hf27-vsl__unmute {
-  position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 3;
-  display: inline-flex; align-items: center; gap: 10px; white-space: nowrap;
+  /* mittig ohne transform: das Theme setzt transform bei :hover zurück, der Knopf sprang dann nach rechts */
+  position: absolute; left: 0; right: 0; bottom: 18px; width: fit-content; margin: 0 auto; z-index: 3;
+  display: flex; align-items: center; gap: 10px; white-space: nowrap;
   font: 700 15px/20px 'Open Sans', sans-serif; color: #fff; background: var(--teal);
   border: 2px solid rgba(255, 255, 255, .85); border-radius: 800px; padding: 11px 20px; cursor: pointer;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, .3); animation: hf27-vsl-pulse 2.4s ease-in-out infinite;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .3);
 }
 .hf27-vsl__unmute svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .hf27-vsl__unmute:hover { background: var(--teal-dark); }
-@keyframes hf27-vsl-pulse { 0%, 100% { box-shadow: 0 8px 22px rgba(0,0,0,.3), 0 0 0 0 rgba(175, 202, 11, .55); } 50% { box-shadow: 0 8px 22px rgba(0,0,0,.3), 0 0 0 10px rgba(175, 202, 11, 0); } }
-.hf27-vsl__play { position: absolute; inset: 0; margin: auto; width: 84px; height: 84px; border-radius: 50%; border: 0; background: var(--lime); display: none; place-items: center; cursor: pointer; z-index: 3; box-shadow: 0 0 0 10px rgba(175, 202, 11, .28); }
+.hf27-vsl:not(.is-sound) { cursor: pointer; }
+/* Play-Knopf unter dem Kinn, damit das Gesicht frei bleibt */
+.hf27-vsl__play { position: absolute; left: 0; right: 0; top: 63%; margin: 0 auto; width: 84px; height: 84px; padding: 0; border-radius: 50%; border: 0; background: var(--lime); display: grid; place-items: center; cursor: pointer; z-index: 3; box-shadow: 0 0 0 10px rgba(175, 202, 11, .28); }
+.hf27-vsl__play:hover { background: var(--lime-dark); }
 .hf27-vsl__play svg { width: 34px; height: 34px; margin-left: 5px; fill: #fff; }
 .hf27-vsl__badge { position: absolute; top: 12px; right: 12px; z-index: 3; background: rgba(0, 0, 0, .55); color: #fff; font: 700 12px/16px 'Open Sans', sans-serif; padding: 5px 10px; border-radius: 800px; letter-spacing: .3px; }
 .hf27-vsl__close { display: none; position: absolute; top: 6px; right: 6px; z-index: 4; width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(0, 0, 0, .6); color: #fff; font: 700 16px/28px sans-serif; cursor: pointer; }
-.hf27-vsl.is-sound .hf27-vsl__unmute, .hf27-vsl.is-sound .hf27-vsl__badge, .hf27-vsl.is-blocked .hf27-vsl__unmute { display: none; }
-.hf27-vsl.is-blocked .hf27-vsl__play { display: grid; }
+.hf27-vsl.is-sound .hf27-vsl__unmute, .hf27-vsl.is-sound .hf27-vsl__badge, .hf27-vsl.is-sound .hf27-vsl__play { display: none; }
 /* Mini-Player beim Weiterscrollen */
 .hf27-vsl.is-mini { position: fixed; right: 18px; bottom: 84px; width: 150px; height: auto; aspect-ratio: 9 / 16; z-index: 9995; border-radius: 14px; box-shadow: 0 14px 40px rgba(0, 0, 0, .35); animation: hf27-vsl-in .3s ease; }
 .hf27-vsl.is-mini.is-tucked { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .25s ease, visibility 0s linear .25s; }
@@ -1764,4 +1766,6 @@
 @media (max-width: 768px) {
   .hf27-vsl-dock .hf27-vsl:not(.is-mini) { aspect-ratio: 3 / 4; }
   .hf27-vsl-dock .hf27-vsl:not(.is-mini) .hf27-vsl__unmute { bottom: 9px; padding: 7px 16px; font-size: 14px; }
+  .hf27-vsl-dock .hf27-vsl:not(.is-mini) .hf27-vsl__play { top: auto; bottom: 58px; width: 60px; height: 60px; box-shadow: 0 0 0 7px rgba(175, 202, 11, .28); }
+  .hf27-vsl-dock .hf27-vsl__play svg { width: 25px; height: 25px; margin-left: 4px; }
 }

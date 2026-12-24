@@ -64,23 +64,21 @@
   });
 
   /* ---------- Video (VSL) im Hero ----------
-     Startet stumm automatisch (Untertitel sind eingebrannt). „Ton einschalten“ startet
-     das Video mit Ton von vorne. Beim Weiterscrollen läuft es unten rechts als Mini-Player weiter. */
+     Steht still, bis jemand klickt (Wunsch Lukas, 24.12.2026). Play-Knopf, „Ton einschalten“ oder
+     ein Klick aufs Bild starten es mit Ton. Beim Weiterscrollen läuft es als Mini-Player weiter. */
   root.querySelectorAll('[data-hf27-vsl]').forEach(function (box) {
     var v = box.querySelector('video');
     var dock = box.parentElement;
     var dismissed = false;
-    v.muted = true; v.playsInline = true;
-    var first = v.play();
-    if (first && first.catch) first.catch(function () { box.classList.add('is-blocked'); });
+    v.playsInline = true;
     var withSound = function () {
-      v.muted = false; v.currentTime = 0; v.controls = true;
-      box.classList.add('is-sound'); box.classList.remove('is-blocked');
+      if (box.classList.contains('is-sound')) return; // läuft schon, ab hier gilt die Leiste des Players
+      v.muted = false; v.controls = true;
+      box.classList.add('is-sound');
       var q = v.play(); if (q && q.catch) q.catch(function () {});
       if (window.fbq) { try { window.fbq('trackCustom', 'VideoTonAn'); } catch (e) {} }
     };
-    box.querySelector('.hf27-vsl__unmute').addEventListener('click', withSound);
-    box.querySelector('.hf27-vsl__play').addEventListener('click', withSound);
+    box.addEventListener('click', withSound);
     box.querySelector('.hf27-vsl__close').addEventListener('click', function (e) {
       e.stopPropagation(); dismissed = true; box.classList.remove('is-mini'); v.pause();
     });
