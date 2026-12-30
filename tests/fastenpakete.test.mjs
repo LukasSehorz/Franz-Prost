@@ -124,6 +124,23 @@ test('Nur exakt passendes Formular, kein anderer Newsletter, keine Test- oder Fo
   assert.match(paketmail({}).html, /Guten Tag,/);
 });
 
+test('Nur ein positiver Transaktionsbetrag zählt, auch bei numerischen JSON-Werten', async () => {
+  const vorher = versand.length;
+  const store = new Speicher();
+  await verarbeitePaket(ja, null, store, zeit);
+  for (const wert of [0, '0', '0,00', 0.0, -1, '-1.00', 'ungültig']) {
+    const w = { ...zahlung, transaction_amount: wert, amount_brutto: '299.99' };
+    assert.equal(zuordnen(w), undefined);
+    await verarbeitePaket(w, null, store, zeit);
+  }
+  assert.equal(zuordnen({ ...zahlung, transaction_amount: undefined }), undefined);
+  assert.equal(zuordnen({ ...zahlung, transaction_amount: null, amount_brutto: 0, amount: 299 }), undefined);
+  assert.equal(versand.length, vorher);
+  await verarbeitePaket({ ...zahlung, transaction_amount: 299.99 }, null, store, zeit);
+  assert.equal(versand.length, vorher + 1);
+  assert.equal(zuordnen({ ...zahlung, transaction_amount: '', amount_brutto: '299,99' }).art, 'zahlung');
+});
+
 test('Kein Versand ohne übereinstimmende Zahlung, bei Ablehnung, Widerruf, Erstattung oder Rückbuchung', async () => {
   const vorher = versand.length;
   for (const reihe of [[zahlung, nein, ja], [nein, zahlung], [zahlung, { ...ja, order_id: 'XYZ-9397-1' }],

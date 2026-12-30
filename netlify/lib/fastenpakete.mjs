@@ -63,8 +63,10 @@ export function zuordnen(w) {
   if (normal(w.api_mode) !== 'live' || (w.transaction_type && normal(w.transaction_type) !== 'payment') ||
       (w.billing_status && !['completed','paying'].includes(normal(w.billing_status))) ||
       (w.pay_sequence_no != null && !['','0','1'].includes(text(w.pay_sequence_no)))) return;
-  const betrag = text(w.transaction_amount || w.amount_brutto || w.amount).replace(',', '.');
-  if (betrag && (!/^\d+(?:\.\d+)?$/.test(betrag) || !(Number(betrag) > 0))) return;
+  // Auch eine numerische 0 ist ein gemeldeter Betrag und darf nicht durch
+  // einen positiven Bestellwert aus einem anderen Feld ersetzt werden.
+  const betrag = [w.transaction_amount, w.amount_brutto, w.amount].map(text).find(Boolean)?.replace(',', '.');
+  if (!betrag || !/^\d+(?:\.\d+)?$/.test(betrag) || !(Number(betrag) > 0)) return;
   const email = text(w.email || w.address_email || w.buyer_email);
   if (email.length > 254 || !/^[^\s@,;<>:"\\]+@[a-z\d.-]+\.[a-z]{2,}$/i.test(email)) return;
   const name = [w.address_first_name || w.first_name, w.address_last_name || w.last_name]
