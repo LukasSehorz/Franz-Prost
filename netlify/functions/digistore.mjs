@@ -15,10 +15,14 @@
      HUBSPOT_PORTAL_ID          143791503
      HUBSPOT_KAUF_FORM_GUID     bc377496-e459-4bd9-a514-9143fccfee02
      HEILFASTEN_PRODUKT_IDS     Digistore-Produkt-IDs, Komma getrennt (Standard 763425)
+     RESEND_API_KEY             Versand der ausdrücklich bestellten Fastenpaket-Mail
+     HF27_ROSEN_PAUSE           Optional 1 für einen Versandstopp (HubSpot läuft weiter)
+     HF27_ROSEN_SPERRE          Widerrufe vor dem Versand (Bestellnummern, Komma getrennt)
    Klappt HubSpot nicht, geht eine Meldung an info@ (über Resend).
    Digistore erwartet als Antwort genau „OK“, sonst versucht es es erneut.
    ===================================================================== */
 import crypto from 'node:crypto';
+import { produktiv, pruefeVersand, verarbeitePaket } from '../lib/fastenpakete.mjs';
 
 export const config = { path: '/api/digistore' };
 
@@ -95,7 +99,7 @@ async function melden(w, status, grund) {
     .catch((e) => console.error('Resend-Fehler', e.message));
 }
 
-export default async (req) => {
+export default async (req, context) => {
   if (req.method !== 'POST') return text(405, 'Nur POST.');
   const kennwort = process.env.DIGISTORE_IPN_PASSPHRASE;
   if (!kennwort) { console.error('DIGISTORE_IPN_PASSPHRASE fehlt.'); return text(503, 'Nicht eingerichtet.'); }
@@ -105,6 +109,9 @@ export default async (req) => {
   const roh = await req.text();
   if (art.includes('application/json')) { try { w = JSON.parse(roh); } catch { return text(400, 'Ungültige Daten.'); } }
   else w = Object.fromEntries(new URLSearchParams(roh));
+  if (!w || typeof w !== 'object' || Array.isArray(w) || Object.values(w).some(v => v !== null && typeof v === 'object')) {
+    return text(400, 'Ungültige Daten.');
+  }
 
   if (!gleich(w.sha_sign || w.SHASIGN, signatur(kennwort, w, false)) && !gleich(w.sha_sign || w.SHASIGN, signatur(kennwort, w, true))) {
     console.error('Digistore: Unterschrift passt nicht, verworfen. Ereignis:', w.event);
@@ -112,16 +119,28 @@ export default async (req) => {
   }
 
   const ereignis = String(w.event || '');
-  if (ereignis === 'connection_test') return text(200, 'OK');
+  if (ereignis === 'connection_test') {
+    if (produktiv(req, context)) {
+      try { await pruefeVersand(); }
+      catch { console.error('Fastenpakete: Verbindungstest fehlgeschlagen.'); return text(503, 'Versand nicht bereit.'); }
+    }
+    return text(200, 'OK');
+  }
+  if (PRODUKTE.length && w.product_id && !PRODUKTE.includes(String(w.product_id))) return text(200, 'OK');
 
   let status = '';
   if (ereignis === 'on_payment') status = 'gebucht';
   else if (ereignis === 'on_refund' || ereignis === 'on_chargeback') status = 'erstattet';
-  if (!status) return text(200, 'OK'); // andere Ereignisse brauchen wir nicht
-
-  if (PRODUKTE.length && w.product_id && !PRODUKTE.includes(String(w.product_id))) return text(200, 'OK');
-
-  const hs = await anHubspot(w, status);
-  if (!hs.ok) { console.error('Digistore → HubSpot: ' + hs.grund); await melden(w, status, hs.grund); }
+  // Zusatzfelder gehen ausschließlich an die Versandprüfung. Der bisherige
+  // Kauf- und Erstattungsabgleich bleibt von einem Versandfehler unabhängig.
+  const paket = produktiv(req, context) ? verarbeitePaket(w, context).catch(() => {
+    console.error('Fastenpakete: Abgleich oder Versand nicht bestätigt. IPN bitte erneut zustellen.');
+    return false;
+  }) : null;
+  if (status) {
+    const hs = await anHubspot(w, status);
+    if (!hs.ok) { console.error('Digistore → HubSpot: ' + hs.grund); await melden(w, status, hs.grund); }
+  }
+  if (await paket === false) return text(503, 'Erneut versuchen.');
   return text(200, 'OK');
 };

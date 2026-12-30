@@ -13,3 +13,7 @@
 /*.png
 /*.bmp
 /_Wissensbasis_Heilfasten_2027.md
+
+# Lokale Funktionsabhängigkeiten und Netlify-Arbeitsverzeichnis
+/node_modules/
+/.netlify/
