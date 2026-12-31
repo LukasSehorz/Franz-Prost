@@ -105,6 +105,36 @@ test('Beide IPN-Reihenfolgen, jeweils eine personalisierte, freigegebene Mail', 
   }
 });
 
+test('Bestellempfehlung wechselt am 16. Januar um Mitternacht MEZ in beiden Mailfassungen', () => {
+  const frueh = 'Bestellen Sie möglichst bis zum 15. Januar 2027, dann können Sie die vierwöchige Vorbereitung ab dem 29. Januar vollständig nutzen. Für Kurzentschlossene nehmen wir Bestellungen bis zum 20. Februar 2027 an.';
+  const spaet = 'Bestellen Sie bitte möglichst bald, spätestens bis zum 20. Februar 2027.';
+  const vorher = paketmail(zahlung, Date.parse('2027-01-15T22:59:59.999Z'));
+  const nachher = paketmail(zahlung, Date.parse('2027-01-15T23:00:00Z'));
+  for (const art of ['html', 'text']) {
+    assert.ok(vorher[art].includes(frueh));
+    assert.ok(nachher[art].includes(spaet));
+    assert.doesNotMatch(nachher[art], /15\. Januar|Idealerweise bestellen/);
+    assert.equal(vorher[art].replace(frueh, spaet), nachher[art]);
+  }
+});
+
+test('Bei Vorkasse zählt der erste Versandversuch. Wiederholungen behalten denselben Inhalt', async () => {
+  const wechsel = Date.parse('2027-01-16T00:00:00+01:00');
+  const spaet = new Speicher();
+  await verarbeitePaket(ja, null, spaet, wechsel - 2 * stunde);
+  await verarbeitePaket(zahlung, null, spaet, wechsel + stunde);
+  assert.match(versand.at(-1).html, /Bestellen Sie bitte möglichst bald/);
+
+  const wiederholung = new Speicher();
+  await verarbeitePaket(zahlung, null, wiederholung, wechsel - 2 * stunde);
+  fehler = true;
+  try { await assert.rejects(verarbeitePaket(ja, null, wiederholung, wechsel - stunde), /nicht bestätigt/); }
+  finally { fehler = false; }
+  assert.match(versand.at(-1).text, /bis zum 15\. Januar 2027/);
+  await verarbeitePaket(ja, null, wiederholung, wechsel + stunde);
+  assert.deepEqual(versand.at(-1), versand.at(-2));
+});
+
 test('Nur exakt passendes Formular, kein anderer Newsletter, keine Test- oder Folgezahlung', () => {
   for (const wert of ['1','on','true','yes',1,true,'ja','Y']) {
     assert.equal(zuordnen({ ...ja, event: 'custom form', [feld]: wert }).art, 'einwilligung');

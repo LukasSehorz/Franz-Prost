@@ -92,14 +92,14 @@ function lesen(key, wert) {
   return JSON.parse(Buffer.concat([c.update(b.subarray(28)), c.final()]).toString());
 }
 
-async function senden(kontakt, key) {
+async function senden(kontakt, key, versandstart) {
   const token = process.env.RESEND_API_KEY;
   if (!token) throw new Error('Versand nicht konfiguriert');
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST', signal: AbortSignal.timeout(8000),
     headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json',
       'Idempotency-Key': 'hf27-rosenpakete/' + key },
-    body: JSON.stringify(paketmail(kontakt)),
+    body: JSON.stringify(paketmail(kontakt, versandstart)),
   });
   if (!r.ok) throw new Error('Versand nicht bestätigt');
   const { id } = await r.json();
@@ -183,7 +183,8 @@ export async function verarbeitePaket(w, context, store, jetzt = Date.now()) {
     if (!reserviert?.etag || (neu.etag && reserviert.etag !== neu.etag) || reserviert.data.reserviertBis !== s.reserviertBis) throw new Error('Reservierung fehlt');
     let versandId;
     try {
-      versandId = await senden(kontakt, key);
+      // Gleicher Inhalt zum selben Idempotenzschlüssel, auch bei erneutem Versuch nach Mitternacht.
+      versandId = await senden(kontakt, key, s.start);
     } catch (err) {
       delete s.reserviertBis;
       await store.setJSON(key, s, { onlyIfMatch: reserviert.etag });
