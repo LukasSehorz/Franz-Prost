@@ -40,6 +40,9 @@
 .ia-anm__haken svg { width: 34px; height: 34px; }
 .ia-anm__danke > p { margin: 8px 0 20px !important; color: var(--ia-ink); font-size: 15px; line-height: 23px; }
 .ia-anm__danke b { word-break: break-all; }
+.ia-anm__danke [hidden] { display: none !important; }
+.ia-anm__danke .ia-anm__hinweis { padding: 14px; background: #fff8e1; border-radius: 8px; overflow-wrap: anywhere; }
+.ia-anm__danke .ia-anm__hinweis a { color: var(--ia-green) !important; text-decoration: underline; }
 .ia-anm__aktionen { display: flex; flex-direction: column; gap: 10px; }
 .ia-anm__aktionen .ia-kalwahl { display: block; }
 .ia-anm__aktionen .ia-btn { width: 100%; }

@@ -62,7 +62,8 @@ const SPAM = [/freeb2bdata|b2b ?data/i, /\b(seo|backlinks?|casino|crypto|bitcoin
 
 const json = (status, d) => new Response(JSON.stringify(d), {
   status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
-const verwerfen = (grund) => { console.log('Anmeldung verworfen:', grund); return json(200, { ok: true }); };
+// Bei abgewiesenen Anfragen dürfen auch ältere Formulare keinen Erfolg melden.
+const verwerfen = () => json(400, { ok: false, fehler: 'Wir konnten Ihre Angaben nicht prüfen. Bitte überprüfen Sie Ihre Eingaben oder schreiben Sie uns an info@akademie-besseres-leben.eu.' });
 const h = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
   .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const istEmail = (s) => /^[^\s@<>,;]+@[^\s@<>,;]+\.[a-z]{2,}$/i.test(String(s || '').trim());
@@ -199,17 +200,23 @@ async function anHubspot(w, quelle) {
   if (legal) koerper.legalConsentOptions = legal;
   try {
     const r = await fetch(`https://api-eu1.hsforms.com/submissions/v3/integration/submit/${PORTAL}/${formular}`, {
-      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(koerper) });
+      method: 'POST', signal: AbortSignal.timeout(7000), headers: { 'content-type': 'application/json' }, body: JSON.stringify(koerper) });
     if (r.ok) return { ok: true };
-    return { ok: false, grund: 'HubSpot ' + r.status + ': ' + (await r.text()).slice(0, 400) };
-  } catch (e) { return { ok: false, grund: 'HubSpot nicht erreichbar: ' + e.message }; }
+    return { ok: false, grund: 'HubSpot HTTP ' + r.status };
+  } catch { return { ok: false, grund: 'HubSpot nicht erreichbar' }; }
 }
 
 async function resend(key, mail) {
-  const r = await fetch('https://api.resend.com/emails', {
-    method: 'POST', headers: { authorization: 'Bearer ' + key, 'content-type': 'application/json' }, body: JSON.stringify(mail) });
-  if (!r.ok) { console.error('Resend-Fehler', r.status, (await r.text()).slice(0, 300)); return false; }
-  return true;
+  try {
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST', signal: AbortSignal.timeout(7000),
+      headers: { authorization: 'Bearer ' + key, 'content-type': 'application/json' }, body: JSON.stringify(mail) });
+    if (r.ok && (await r.json()).id) return true;
+    console.error('Infoabend: Versand nicht bestätigt. HTTP', r.status);
+  } catch {
+    console.error('Infoabend: keine verwertbare Antwort vom Maildienst.');
+  }
+  return false;
 }
 
 function meldungHtml(w, quelle, grund) {
@@ -222,7 +229,7 @@ function meldungHtml(w, quelle, grund) {
 export default async (req) => {
   if (req.method === 'GET') {
     const z = Date.now().toString(36);
-    return json(200, { t: z + '.' + unterschrift(z) });
+    return json(200, { t: z + '.' + unterschrift(z), wartenMs: MINDESTALTER_MS });
   }
   if (req.method !== 'POST') return json(405, { fehler: 'Nur GET und POST.' });
   const key = process.env.RESEND_API_KEY;
@@ -230,6 +237,7 @@ export default async (req) => {
 
   let d;
   try { d = await req.json(); } catch { return json(400, { fehler: 'Ungültige Daten.' }); }
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return verwerfen();
   const w = {
     vorname: String(d.vorname || '').trim().slice(0, 80),
     email: String(d.email || '').trim().toLowerCase().slice(0, 200),
@@ -241,12 +249,14 @@ export default async (req) => {
     partner: /^[A-Za-z0-9_-]{1,64}$/.test(String(d.aff || '')) ? String(d.aff) : '',
   };
 
-  if (String(d['bot-field'] || '').trim()) return verwerfen('feldfalle');
+  if (String(d['bot-field'] || '').trim()) return verwerfen();
   const alter = pruefwertAlter(d.pruefwert);
-  if (alter == null) return verwerfen('pruefwert');
-  if (alter < MINDESTALTER_MS || alter > HOECHSTALTER_MS) return verwerfen('zeit ' + alter);
+  // Nur diese Antwort erlaubt eine einmalige Wiederholung. Bis hier wurde nichts übertragen.
+  if (alter == null || alter < MINDESTALTER_MS || alter > HOECHSTALTER_MS) {
+    return json(409, { ok: false, pruefungErneuern: true, fehler: 'Bitte laden Sie die Seite neu und versuchen Sie es noch einmal.' });
+  }
   if (!w.vorname || !istEmail(w.email)) return json(400, { fehler: 'Bitte geben Sie Ihren Vornamen und eine gültige E-Mail-Adresse ein.' });
-  if (SPAM.some((r) => r.test(w.vorname))) return verwerfen('inhalt');
+  if (SPAM.some((r) => r.test(w.vorname))) return verwerfen();
 
   // 1. HubSpot (Speicherort der Anmeldungen)
   const hs = await anHubspot(w, quelle);
@@ -262,8 +272,9 @@ export default async (req) => {
   });
 
   // 3. Ersatz-Meldung an info@, wenn HubSpot fehlt oder hakt (oder wenn jede Anmeldung gemeldet werden soll)
+  let ersatzGespeichert = false;
   if (!hs.ok || process.env.MELDUNG_JEDE_ANMELDUNG === 'ja') {
-    await resend(key, {
+    ersatzGespeichert = await resend(key, {
       from: MELDUNG_ABSENDER, to: [MELDUNG_AN], reply_to: w.email,
       subject: (hs.ok ? '' : '[nicht in HubSpot] ') + 'Anmeldung Infoabend: ' + w.vorname + ' (' + quelle.quelle + ')',
       html: meldungHtml(w, quelle, hs.ok ? '' : hs.grund + (eingeladen ? '' : ' · Einladung konnte NICHT gesendet werden')),
@@ -271,6 +282,21 @@ export default async (req) => {
     });
   }
 
-  if (!eingeladen && !hs.ok) return json(502, { fehler: 'Die Anmeldung hat leider nicht geklappt. Bitte versuchen Sie es noch einmal oder schreiben Sie an info@akademie-besseres-leben.eu.' });
-  return json(200, { ok: true, eingeladen });
+  // Kontakt und Einladung sind zwei unabhängige Ergebnisse. Ein Fehler im
+  // Benachrichtigungskanal darf eine gespeicherte Anmeldung nicht zurücksetzen.
+  const angemeldet = hs.ok || (ersatzGespeichert && eingeladen);
+  if (!angemeldet && !eingeladen) {
+    if (ersatzGespeichert) {
+      return json(502, { ok: false, fehler: 'Wir konnten Ihre Anmeldung nicht bestätigen. Ihre Anfrage wurde an das Team der Akademie weitergeleitet. Bei Fragen erreichen Sie uns unter info@akademie-besseres-leben.eu.' });
+    }
+    return json(502, { ok: false, fehler: 'Die Anmeldung hat leider nicht geklappt. Bitte versuchen Sie es noch einmal oder schreiben Sie an info@akademie-besseres-leben.eu.' });
+  }
+  if (!angemeldet || !eingeladen) {
+    // Auch Seiten mit einem älteren Skript zeigen so keine falsche Versandzusage.
+    const fehler = angemeldet
+      ? 'Ihre Anmeldung ist gespeichert. Wir konnten den E-Mail-Versand nicht bestätigen. Bitte schreiben Sie bei Bedarf an info@akademie-besseres-leben.eu.'
+      : 'Die Einladung wurde zum Versand angenommen. Wir konnten Ihre Anmeldung für die Erinnerungen nicht speichern.';
+    return json(200, { ok: false, angemeldet, eingeladen, fehler });
+  }
+  return json(200, { ok: true, angemeldet, eingeladen });
 };
